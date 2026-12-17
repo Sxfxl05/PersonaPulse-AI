@@ -1,0 +1,170 @@
+[
+    {
+        "experiment_id": "exp_001",
+        "product": "Product X",
+        "version": "2.0-streamlit",
+        "date": "2026-11-29",
+        "number_of_users": 1000,
+        "status": "completed",
+        "results": "Initial baseline experiment: Free delivery and fast loading times achieved a 75% pass rate.",
+        "saved_at": "2026-11-28T21:09:04.732302+00:00"
+    },
+    {
+        "experiment_id": "exp_002",
+        "product": "Product X",
+        "version": "2.0-streamlit-studio",
+        "date": "2026-12-01",
+        "number_of_users": 1,
+        "status": "completed",
+        "results": "Live multi-agent run for Kabir Joshi (user_365, Software Engineer). Verdict: High Adoption Fit, Conversion: 70%.",
+        "saved_at": "2026-12-01T15:57:14.057371+00:00",
+        "metrics": {
+            "composite_fit": 78,
+            "conversion_prob": 70,
+            "scenario": {
+                "fee": 1.99,
+                "trial": 7,
+                "cashback": 5,
+                "speed": "fast"
+            }
+        }
+    },
+    {
+        "experiment_id": "exp_003",
+        "product": "Product X",
+        "version": "2.0-streamlit-studio",
+        "date": "2026-12-01",
+        "number_of_users": 1,
+        "status": "completed",
+        "results": "Live multi-agent run for Kabir Joshi (user_365, Software Engineer). Verdict: High Adoption Fit, Conversion: 70%.",
+        "saved_at": "2026-12-01T15:57:19.815661+00:00",
+        "metrics": {
+            "composite_fit": 78,
+            "conversion_prob": 70,
+            "scenario": {
+                "fee": 1.99,
+                "trial": 7,
+                "cashback": 5,
+                "speed": "fast"
+            }
+        }
+    },
+    {
+        "experiment_id": "exp_004",
+        "product": "Product X",
+        "version": "2.0-streamlit-studio",
+        "date": "2026-12-08",
+        "number_of_users": 1,
+        "status": "completed",
+        "results": "Live multi-agent run for Ethan Nair (user_125, Student). Verdict: Moderate Fit \u2014 Optimize Friction Points, Conversion: 73%.",
+        "saved_at": "2026-12-08T14:58:10.480055+00:00",
+        "metrics": {
+            "composite_fit": 65,
+            "conversion_prob": 73,
+            "scenario": {
+                "fee": 1.99,
+                "trial": 30,
+                "cashback": 5,
+                "speed": "fast"
+            }
+        }
+    },
+    {
+        "experiment_id": "exp_005",
+        "product": "Product X",
+        "version": "2.0-streamlit-studio",
+        "date": "2026-12-08",
+        "number_of_users": 10,
+        "status": "completed",
+        "results": "Cohort benchmark across 10 synthetic users (Fee: $1.99, Cashback: 5%, Speed: fast). Top features: Robust search functionality (80.0%), Free trial period (70.0%).",
+        "saved_at": "2026-12-08T14:59:50.391507+00:00",
+        "metrics": {
+            "cohort_size": 10,
+            "scenario": {
+                "fee": 1.99,
+                "trial": 30,
+                "cashback": 5,
+                "speed": "fast"
+            }
+        }
+    },
+    {
+        "experiment_id": "exp_006",
+        "product": "Product X",
+        "version": "2.0-streamlit-studio",
+        "date": "2026-12-08",
+        "number_of_users": 1,
+        "status": "completed",
+        "results": "Live multi-agent run for Aditya Sharma (user_886, Teacher). Verdict: Moderate Fit \u2014 Optimize Friction Points, Conversion: 84%.",
+        "saved_at": "2026-12-08T15:17:25.674746+00:00",
+        "metrics": {
+            "composite_fit": 49,
+            "conversion_prob": 84,
+            "scenario": {
+                "fee": 1.99,
+                "trial": 30,
+                "cashback": 5,
+                "speed": "fast"
+            }
+        }
+    },
+    {
+        "experiment_id": "exp_007",
+        "product": "Product X",
+        "version": "2.0-streamlit-studio",
+        "date": "2026-12-08",
+        "number_of_users": 1,
+        "status": "completed",
+        "results": "Live multi-agent run for Aditya Sharma (user_886, Teacher). Verdict: Moderate Fit \u2014 Optimize Friction Points, Conversion: 84%.",
+        "saved_at": "2026-12-08T16:03:20.726754+00:00",
+        "metrics": {
+            "composite_fit": 49,
+            "conversion_prob": 84,
+            "scenario": {
+                "fee": 1.99,
+                "trial": 30,
+                "cashback": 5,
+                "speed": "fast"
+            }
+        }
+    },
+    {
+        "experiment_id": "exp_008",
+        "product": "Product X",
+        "version": "2.0-streamlit-studio",
+        "date": "2026-12-09",
+        "number_of_users": 30,
+        "status": "completed",
+        "results": "Cohort benchmark across 30 synthetic users (Fee: $1.99, Cashback: 5%, Speed: fast). Top features: Fast loading times (70.0%), Free trial period (70.0%).",
+        "saved_at": "2026-12-08T18:37:40.041466+00:00",
+        "metrics": {
+            "cohort_size": 30,
+            "scenario": {
+                "fee": 1.99,
+                "trial": 30,
+                "cashback": 5,
+                "speed": "fast"
+            }
+        }
+    },
+    {
+        "experiment_id": "exp_009",
+        "product": "Product X",
+        "version": "2.0-streamlit-studio",
+        "date": "2026-12-09",
+        "number_of_users": 1,
+        "status": "completed",
+        "results": "Live multi-agent run for Aarav Das (user_580, Student). Verdict: Moderate Fit \u2014 Optimize Friction Points, Conversion: 73%.",
+        "saved_at": "2026-12-09T10:14:20.634037+00:00",
+        "metrics": {
+            "composite_fit": 58,
+            "conversion_prob": 73,
+            "scenario": {
+                "fee": 1.99,
+                "trial": 30,
+                "cashback": 5,
+                "speed": "fast"
+            }
+        }
+    }
+]

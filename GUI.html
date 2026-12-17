@@ -1,0 +1,2163 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Synthetic Persona & Multi-Agent Simulation Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-indigo-500 selection:text-white">
+  <!-- Toast / Status Notification Banner (replaces alert()) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl border border-indigo-500/40 bg-slate-900/95 px-4 py-3 text-sm text-slate-100 shadow-2xl backdrop-blur transition-all">
+    <div class="flex items-center gap-2.5">
+      <span class="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span id="toast-msg">Simulation updated</span>
+    </div>
+  </div>
+
+  <!-- Top Header & Global Simulation Control Bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur">
+    <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600/20 border border-indigo-500/40 text-indigo-400 font-bold text-sm">
+              AI
+            </span>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">
+              Synthetic Persona & Multi-Agent Simulation Studio
+            </h1>
+          </div>
+          <p class="mt-1 text-xs sm:text-sm text-slate-400">
+            9-Module Behavioral Pipeline + Multi-Agent Orchestrator + JSON Experiment Audit Trail
+          </p>
+        </div>
+
+        <!-- Global Controls -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center rounded-xl border border-slate-800 bg-slate-900 px-3 py-1.5">
+            <label for="seed-input" class="text-xs font-medium text-slate-400 mr-2">Seed:</label>
+            <input
+              id="seed-input"
+              type="number"
+              placeholder="Auto"
+              class="w-20 bg-transparent text-xs font-mono text-slate-100 focus:outline-none"
+            />
+          </div>
+
+          <button
+            id="btn-new-persona"
+            class="rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-200 transition active:scale-[0.99]"
+          >
+            Generate New Persona
+          </button>
+
+          <button
+            id="btn-run-full"
+            class="rounded-xl bg-indigo-600 hover:bg-indigo-500 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition active:scale-[0.99]"
+          >
+            Run Full Single-User Simulation
+          </button>
+
+          <button
+            id="btn-run-cohort"
+            class="rounded-xl border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 px-3.5 py-2 text-xs sm:text-sm font-semibold text-emerald-300 transition active:scale-[0.99]"
+          >
+            Run Cohort Benchmark (N=10)
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="mt-4 flex gap-2 overflow-x-auto pb-1" aria-label="Module Tabs">
+        <button
+          data-tab="tab-persona"
+          class="tab-btn whitespace-nowrap rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium transition bg-indigo-600 text-white"
+        >
+          1. Persona, Behavior & Psychology (M1–M4)
+        </button>
+        <button
+          data-tab="tab-interview"
+          class="tab-btn whitespace-nowrap rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium transition bg-slate-900 text-slate-400 hover:text-slate-200 hover:bg-slate-800/80"
+        >
+          2. Stateful Interview & Memory (M3 & M5)
+        </button>
+        <button
+          data-tab="tab-testing"
+          class="tab-btn whitespace-nowrap rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium transition bg-slate-900 text-slate-400 hover:text-slate-200 hover:bg-slate-800/80"
+        >
+          3. Feature Testing & Cohort (M6)
+        </button>
+        <button
+          data-tab="tab-journey"
+          class="tab-btn whitespace-nowrap rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium transition bg-slate-900 text-slate-400 hover:text-slate-200 hover:bg-slate-800/80"
+        >
+          4. Journey & Agent Synthesis (M7 & M8)
+        </button>
+        <button
+          data-tab="tab-analytics"
+          class="tab-btn whitespace-nowrap rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium transition bg-slate-900 text-slate-400 hover:text-slate-200 hover:bg-slate-800/80"
+        >
+          5. Feedback Analytics & Audit Log (M9 & JSON)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <!-- Active Persona Quick Banner -->
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/70 px-4 py-3 text-xs sm:text-sm">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <span class="rounded-lg bg-indigo-500/15 border border-indigo-500/30 px-2.5 py-1 font-mono text-xs font-semibold text-indigo-300" id="banner-id">SYN_805</span>
+        <span class="font-bold text-white" id="banner-fullname">Aarav Sharma</span>
+        <span class="text-slate-500">•</span>
+        <span class="font-medium text-slate-200" id="banner-occ">Student, Age 23</span>
+        <span class="text-slate-500">•</span>
+        <span class="text-slate-300">Interest: <strong id="banner-interest" class="text-slate-100">technology</strong></span>
+        <span class="text-slate-500">•</span>
+        <span class="text-slate-300">Budget: <strong id="banner-budget" class="uppercase text-amber-300">low</strong></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="rounded-lg bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 text-xs font-medium text-emerald-300" id="banner-behavior">Price Conscious</span>
+        <span class="rounded-lg bg-purple-500/10 border border-purple-500/30 px-2.5 py-1 text-xs font-medium text-purple-300" id="banner-ps">Price sensitive</span>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: PERSONA, BEHAVIOR & PSYCHOLOGY LAB (MODULES 1, 2 & 4)        -->
+    <!-- =================================================================== -->
+    <section id="tab-persona" class="tab-panel space-y-6">
+      <!-- Interactive Parameter Tweak Bar -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 sm:p-5">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-indigo-400">Live Profile Sandbox</h2>
+            <p class="mt-0.5 text-xs text-slate-400">
+              Override occupation or budget to observe Module 1 guardrails, Module 2 shopping drivers, and Module 4 psychology shifts in real time.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div>
+              <label for="override-occupation" class="block text-xs text-slate-400 mb-1">Occupation</label>
+              <select id="override-occupation" class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-100 focus:border-indigo-500 focus:outline-none">
+                <option value="Student">Student</option>
+                <option value="Software Engineer">Software Engineer</option>
+                <option value="Business Owner">Business Owner</option>
+                <option value="Teacher">Teacher</option>
+                <option value="Homemaker">Homemaker</option>
+              </select>
+            </div>
+            <div>
+              <label for="override-budget" class="block text-xs text-slate-400 mb-1">Budget Tier</label>
+              <select id="override-budget" class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-100 focus:border-indigo-500 focus:outline-none">
+                <option value="low">low</option>
+                <option value="medium">medium</option>
+                <option value="high">high</option>
+              </select>
+            </div>
+            <div>
+              <label for="override-interest" class="block text-xs text-slate-400 mb-1">Primary Interest</label>
+              <select id="override-interest" class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-100 focus:border-indigo-500 focus:outline-none">
+                <option value="technology">technology</option>
+                <option value="shopping">shopping</option>
+                <option value="education">education</option>
+                <option value="finance">finance</option>
+                <option value="healthcare">healthcare</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Column Module Cards -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <!-- Module 1 Card -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-lg">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-xs font-mono text-indigo-400">MODULE 1</span>
+              <h3 class="text-base font-semibold text-white">Synthetic Persona</h3>
+            </div>
+            <span class="rounded-lg bg-slate-800 px-2.5 py-1 font-mono text-xs text-slate-300" id="m1-name">user_805</span>
+          </div>
+          <dl class="mt-4 space-y-3 text-sm">
+            <div class="flex justify-between">
+              <dt class="text-slate-400">Persona Name</dt>
+              <dd class="font-semibold text-white" id="m1-fullname">Aarav Sharma</dd>
+            </div>
+            <div class="flex justify-between">
+              <dt class="text-slate-400">Cohort ID</dt>
+              <dd class="font-mono font-medium text-indigo-300" id="m1-syn">SYN_805</dd>
+            </div>
+            <div class="flex justify-between">
+              <dt class="text-slate-400">Age</dt>
+              <dd class="font-medium text-slate-100" id="m1-age">23</dd>
+            </div>
+            <div class="flex justify-between">
+              <dt class="text-slate-400">Occupation</dt>
+              <dd class="font-medium text-slate-100" id="m1-occupation">Student</dd>
+            </div>
+            <div class="flex justify-between">
+              <dt class="text-slate-400">Primary Interest</dt>
+              <dd class="font-medium capitalize text-slate-100" id="m1-interests">technology</dd>
+            </div>
+            <div class="flex justify-between">
+              <dt class="text-slate-400">Budget Tier</dt>
+              <dd class="font-mono font-semibold uppercase text-amber-300" id="m1-budget">low</dd>
+            </div>
+            <div class="pt-2 border-t border-slate-800/80">
+              <dt class="text-xs uppercase tracking-wider text-slate-400 mb-1.5">Life-Stage Tension</dt>
+              <dd class="rounded-xl bg-slate-950/90 border border-slate-800 p-3 text-xs leading-relaxed text-slate-300" id="m1-tension">
+                Stretching a tight budget while keeping up with peers
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Module 2 Card -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-lg">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-xs font-mono text-emerald-400">MODULE 2</span>
+              <h3 class="text-base font-semibold text-white">Behavioral Profile</h3>
+            </div>
+            <span class="rounded-lg bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 text-xs font-medium text-emerald-300">Mapped</span>
+          </div>
+          <div class="mt-4 space-y-4">
+            <div>
+              <span class="text-xs text-slate-400">Core Behavior Segment</span>
+              <div class="mt-1 text-lg font-bold text-white" id="m2-behavior">Price Conscious</div>
+            </div>
+            <div>
+              <span class="text-xs text-slate-400">Dynamic Buying Style</span>
+              <div class="mt-1 inline-flex items-center rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-1.5 text-xs font-medium text-indigo-200" id="m2-buying-style">
+                Deal & Essential Seeker
+              </div>
+            </div>
+            <div>
+              <span class="text-xs text-slate-400 block mb-2">Actionable Shopping Drivers</span>
+              <div id="m2-drivers" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-3 text-xs text-slate-400 leading-relaxed">
+              Derived by combining occupation base affinity with age and budget tier heuristics to prevent identical clone mindsets.
+            </div>
+          </div>
+        </div>
+
+        <!-- Module 4 Card -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-lg">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-xs font-mono text-purple-400">MODULE 4</span>
+              <h3 class="text-base font-semibold text-white">Psychology & Biases</h3>
+            </div>
+            <span class="rounded-lg bg-purple-500/10 border border-purple-500/30 px-2.5 py-1 text-xs font-medium text-purple-300">Weighted</span>
+          </div>
+          <dl class="mt-4 space-y-3 text-sm">
+            <div class="flex justify-between">
+              <dt class="text-slate-400">Personality Trait</dt>
+              <dd class="font-medium text-slate-100" id="m4-personality">Analytical</dd>
+            </div>
+            <div class="flex justify-between">
+              <dt class="text-slate-400">Cognitive Style</dt>
+              <dd class="font-medium text-slate-100" id="m4-cognitive">Visual</dd>
+            </div>
+            <div class="flex justify-between">
+              <dt class="text-slate-400">Decision Style</dt>
+              <dd class="font-medium text-indigo-300" id="m4-decision">Rational</dd>
+            </div>
+            <div class="flex justify-between">
+              <dt class="text-slate-400">Price Sensitivity</dt>
+              <dd class="font-medium text-amber-300" id="m4-price">Price sensitive</dd>
+            </div>
+            <div class="flex justify-between">
+              <dt class="text-slate-400">Trust Threshold</dt>
+              <dd class="font-medium text-slate-100" id="m4-trust">High skepticism</dd>
+            </div>
+            <div class="flex justify-between">
+              <dt class="text-slate-400">Patience Level</dt>
+              <dd class="font-medium text-slate-100" id="m4-patience">Medium</dd>
+            </div>
+            <div class="pt-2 border-t border-slate-800/80">
+              <dt class="text-xs uppercase tracking-wider text-slate-400 mb-1.5">Active Cognitive Bias</dt>
+              <dd class="rounded-xl bg-purple-950/30 border border-purple-500/30 px-3 py-2 text-xs font-medium text-purple-200" id="m4-bias">
+                Loss aversion
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: STATEFUL INTERVIEW & MEMORY INSPECTOR (MODULES 3 & 5)        -->
+    <!-- =================================================================== -->
+    <section id="tab-interview" class="tab-panel hidden">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <!-- Left 2 Cols: Chat Interface (Module 5) -->
+        <div class="lg:col-span-2 flex flex-col rounded-2xl border border-slate-800 bg-slate-900 shadow-lg overflow-hidden">
+          <div class="border-b border-slate-800 px-5 py-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-mono text-indigo-400">MODULE 5 • VOICE & CONVERSATION ENGINE</span>
+              <h3 class="text-base font-semibold text-white">Multi-Turn Product Interview</h3>
+            </div>
+            <button
+              id="btn-run-scripted"
+              class="rounded-xl bg-indigo-600/20 border border-indigo-500/40 hover:bg-indigo-600/30 px-3 py-1.5 text-xs font-medium text-indigo-200 transition"
+            >
+              Auto-Run 4-Turn Checkout Script
+            </button>
+          </div>
+
+          <!-- Quick Scripted Prompts -->
+          <div class="border-b border-slate-800/80 bg-slate-950/50 px-5 py-3">
+            <div class="text-xs text-slate-400 mb-2">Quick Interview Prompts (Click to ask):</div>
+            <div id="scripted-prompts" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Transcript Window -->
+          <div id="chat-transcript" class="flex-1 space-y-4 p-5 max-h-[430px] overflow-y-auto">
+            <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-4 text-xs text-slate-400">
+              Ask a question below or click a prompt above. Module 5 dynamically detects question intent (<code class="text-indigo-300">pricing</code>, <code class="text-indigo-300">speed</code>, <code class="text-indigo-300">trust</code>, <code class="text-indigo-300">comparison</code>), blends psychology & cognitive biases, and recalls relevant history from Module 3 without nested text snowballing.
+            </div>
+          </div>
+
+          <!-- Custom Question Input -->
+          <form id="chat-form" class="border-t border-slate-800 bg-slate-950/70 p-4 flex gap-2.5">
+            <input
+              id="chat-input"
+              type="text"
+              placeholder="Ask the synthetic persona anything (e.g., How do you feel about annual subscriptions?)..."
+              class="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+            />
+            <button
+              type="submit"
+              class="rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white transition"
+            >
+              Ask
+            </button>
+          </form>
+        </div>
+
+        <!-- Right Col: UserMemory Inspector (Module 3) -->
+        <div class="flex flex-col rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-lg">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-xs font-mono text-emerald-400">MODULE 3 • STATEFUL MEMORY</span>
+              <h3 class="text-base font-semibold text-white">UserMemory Inspector</h3>
+            </div>
+            <button
+              id="btn-clear-memory"
+              class="rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 px-2.5 py-1 text-xs font-medium text-rose-300 transition"
+            >
+              Clear All
+            </button>
+          </div>
+
+          <!-- Session Summary Box -->
+          <div class="mt-4 rounded-xl border border-slate-800 bg-slate-950 p-3.5">
+            <div class="flex items-center justify-between text-xs mb-2">
+              <span class="text-slate-400">Total Stored Turns:</span>
+              <span id="mem-count" class="font-mono font-bold text-emerald-400">2</span>
+            </div>
+            <div class="text-xs text-slate-400 mb-1.5">Detected Themes (<code class="text-slate-300">summarize_session</code>):</div>
+            <div id="mem-themes" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Memory Entries List -->
+          <div class="mt-4 flex-1 space-y-2.5 max-h-[380px] overflow-y-auto" id="memory-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: FEATURE TESTING & COHORT BENCHMARK (MODULE 6)                -->
+    <!-- =================================================================== -->
+    <section id="tab-testing" class="tab-panel hidden space-y-6">
+      <!-- Interactive A/B Product & Pricing Scenario Simulator -->
+      <div class="rounded-2xl border border-indigo-500/30 bg-slate-900/80 p-5 shadow-lg">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 pb-3">
+          <div>
+            <span class="text-xs font-mono text-indigo-400">LIVE A/B SCENARIO & PRICING SIMULATOR</span>
+            <h3 class="text-base font-semibold text-white">Real-Time Product Parameters</h3>
+          </div>
+          <span class="text-xs text-slate-400">Tweak product conditions to watch pass probabilities, checkout friction, and synthesis verdicts shift live.</span>
+        </div>
+        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="rounded-xl border border-slate-800 bg-slate-950 p-3">
+            <label for="ab-fee" class="block text-xs font-medium text-slate-400 mb-1.5">Checkout Convenience Fee</label>
+            <select id="ab-fee" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:border-indigo-500 focus:outline-none">
+              <option value="0">$0.00 (Free Checkout)</option>
+              <option value="1.99" selected>$1.99 (Standard Fee)</option>
+              <option value="4.99">$4.99 (Express Surcharge)</option>
+            </select>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-950 p-3">
+            <label for="ab-trial" class="block text-xs font-medium text-slate-400 mb-1.5">Free Trial Length</label>
+            <select id="ab-trial" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:border-indigo-500 focus:outline-none">
+              <option value="0">None (Pay Upfront)</option>
+              <option value="7">7-Day Trial</option>
+              <option value="30" selected>30-Day Risk-Free Trial</option>
+            </select>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-950 p-3">
+            <label for="ab-cashback" class="block text-xs font-medium text-slate-400 mb-1.5">Cashback Rewards Rate</label>
+            <select id="ab-cashback" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:border-indigo-500 focus:outline-none">
+              <option value="0">0% (No Cashback)</option>
+              <option value="5" selected>5% Cashback</option>
+              <option value="10">10% VIP Cashback</option>
+            </select>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-950 p-3">
+            <label for="ab-speed" class="block text-xs font-medium text-slate-400 mb-1.5">App Load Speed</label>
+            <select id="ab-speed" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:border-indigo-500 focus:outline-none">
+              <option value="fast" selected>Fast (0.8s Instant)</option>
+              <option value="moderate">Moderate (2.4s)</option>
+              <option value="slow">Slow (4.8s Laggy)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <!-- Single Persona Feature Validation -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-lg">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-xs font-mono text-indigo-400">MODULE 6 • AFFINITY WEIGHT SCORING</span>
+              <h3 class="text-base font-semibold text-white">Single-User Feature Validation</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="m6-pass-badge" class="rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-300">
+                Pass Rate: 57.1%
+              </span>
+              <button
+                id="btn-reroll-features"
+                class="rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 transition"
+              >
+                Re-roll Test
+              </button>
+            </div>
+          </div>
+          <p class="mt-3 text-xs text-slate-400">
+            Bounded pass probabilities <code class="text-slate-300">[0.10, 0.90]</code> engineered from <code class="text-indigo-300">behavior</code>, <code class="text-indigo-300">interests</code>, <code class="text-indigo-300">budget</code>, <code class="text-indigo-300">price_sensitivity</code>, and <code class="text-indigo-300">patience_level</code>.
+          </p>
+          <div id="feature-list" class="mt-4 space-y-2.5"></div>
+        </div>
+
+        <!-- Multi-User Cohort Benchmark -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-lg">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-xs font-mono text-emerald-400">MODULE 6 • COHORT BENCHMARK</span>
+              <h3 class="text-base font-semibold text-white">Audience Feature Pass Ranking</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="cohort-size-input" class="text-xs text-slate-400">Users (N):</label>
+              <input
+                id="cohort-size-input"
+                type="number"
+                min="5"
+                max="50"
+                value="10"
+                class="w-16 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-xs font-mono text-white"
+              />
+              <button
+                id="btn-cohort-panel-run"
+                class="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white transition"
+              >
+                Benchmark
+              </button>
+            </div>
+          </div>
+          <p class="mt-3 text-xs text-slate-400" id="cohort-subtitle">
+            Simulates diverse synthetic personas and ranks product features by adoption pass rate (%).
+          </p>
+          <div id="cohort-bars" class="mt-4 space-y-3.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: CUSTOMER JOURNEY FUNNEL & AGENT SYNTHESIS (MODULES 7 & 8)    -->
+    <!-- =================================================================== -->
+    <section id="tab-journey" class="tab-panel hidden space-y-6">
+      <!-- Live Multi-Agent Execution Bar -->
+      <div class="rounded-2xl border border-indigo-500/30 bg-slate-900/90 p-4 sm:p-5 shadow-lg flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <span class="text-xs font-mono text-indigo-400">MODULE 8 • LIVE SEQUENTIAL PIPELINE</span>
+          <h3 class="text-base font-semibold text-white">End-to-End Multi-Agent Simulation & Funnel Replay</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Watch all 5 agents execute step-by-step and trace live conversion/hesitation across every funnel stage.</p>
+        </div>
+        <button
+          id="btn-live-animate"
+          class="rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-lg transition active:scale-[0.99] shrink-0"
+        >
+          ▶ Run Live End-to-End Simulation
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-5">
+        <!-- Module 7 Journey Timeline (3 Cols) -->
+        <div class="lg:col-span-3 rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-lg">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-xs font-mono text-indigo-400">MODULE 7 • DYNAMIC CONVERSION FUNNEL</span>
+              <h3 class="text-base font-semibold text-white">Simulated Customer Journey</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="m7-conv-badge" class="rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-300">Est. Conversion: 64%</span>
+              <span id="m7-step-count" class="rounded-lg bg-slate-800 px-2.5 py-1 font-mono text-xs text-slate-300">14 Steps</span>
+            </div>
+          </div>
+          <p class="mt-3 text-xs text-slate-400">
+            Adapts dynamically to <code class="text-amber-300">budget</code>, <code class="text-indigo-300">patience_level</code>, <code class="text-purple-300">cognitive_bias</code>, and live A/B pricing/speed settings.
+          </p>
+          <ol id="journey-timeline" class="mt-4 space-y-2.5"></ol>
+        </div>
+
+        <!-- Module 8 Multi-Agent Synthesis (2 Cols) -->
+        <div class="lg:col-span-2 space-y-6">
+          <div class="rounded-2xl border border-indigo-500/30 bg-slate-900 p-5 shadow-lg">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div>
+                <span class="text-xs font-mono text-indigo-400">MODULE 8 • MULTI-AGENT ORCHESTRATOR</span>
+                <h3 class="text-base font-semibold text-white">Executive Synthesis Verdict</h3>
+              </div>
+              <span id="m8-agent-status-badge" class="rounded-lg bg-indigo-500/20 px-2.5 py-1 font-mono text-xs text-indigo-300">5 Agents Ready</span>
+            </div>
+
+            <!-- Agent Pipeline Pills -->
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div id="agent-card-persona" class="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 flex items-center justify-between transition-all">
+                <span class="text-slate-300">1. persona_agent</span>
+                <span class="agent-badge text-emerald-400 font-mono">READY</span>
+              </div>
+              <div id="agent-card-interview" class="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 flex items-center justify-between transition-all">
+                <span class="text-slate-300">2. interview_agent</span>
+                <span class="agent-badge text-emerald-400 font-mono">READY</span>
+              </div>
+              <div id="agent-card-testing" class="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 flex items-center justify-between transition-all">
+                <span class="text-slate-300">3. product_testing</span>
+                <span class="agent-badge text-emerald-400 font-mono">READY</span>
+              </div>
+              <div id="agent-card-journey" class="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 flex items-center justify-between transition-all">
+                <span class="text-slate-300">4. journey_agent</span>
+                <span class="agent-badge text-emerald-400 font-mono">READY</span>
+              </div>
+              <div id="agent-card-synthesis" class="sm:col-span-2 rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 flex items-center justify-between transition-all">
+                <span class="text-slate-300">5. synthesis_agent (Executive Decision)</span>
+                <span class="agent-badge text-emerald-400 font-mono">READY</span>
+              </div>
+            </div>
+
+            <!-- Live Execution Trace Log -->
+            <div id="agent-live-log" class="mt-3 rounded-xl border border-slate-800 bg-slate-950/90 p-3 font-mono text-[11px] text-slate-400 min-h-[54px]">
+              Click "Run Live End-to-End Simulation" to watch agents collaborate in real time.
+            </div>
+
+            <!-- Synthesis Verdict & SVG Gauge -->
+            <div class="mt-4 rounded-xl border border-slate-800 bg-slate-950 p-4">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-xs text-slate-400">Target Segment</div>
+                  <div class="mt-0.5 text-sm font-semibold text-white" id="m8-segment">Student (Price Conscious)</div>
+                  <div class="mt-3 text-xs text-slate-400">Synthesis Verdict</div>
+                  <div class="mt-1 inline-block rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold" id="m8-verdict">
+                    Moderate Fit — Optimize Friction Points
+                  </div>
+                </div>
+                <!-- Self-Contained SVG Conversion & Fit Gauge -->
+                <div class="shrink-0 text-center">
+                  <svg class="h-20 w-20 -rotate-90" viewBox="0 0 36 36">
+                    <path class="text-slate-800" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <path id="m8-gauge-arc" class="text-emerald-400 transition-all duration-500" stroke-dasharray="65, 100" stroke-width="3.5" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                  </svg>
+                  <div class="-mt-13 font-mono text-xs font-bold text-white" id="m8-gauge-text">65%</div>
+                  <div class="mt-6 text-[10px] text-slate-400">Checkout Fit</div>
+                </div>
+              </div>
+
+              <div class="mt-4 text-xs text-slate-400">Tailored Product Recommendations</div>
+              <ul id="m8-recs" class="mt-2 space-y-2 text-xs text-slate-200"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: FEEDBACK ANALYTICS & AUDIT LOG (MODULE 9 & EXPERIMENT JSON)  -->
+    <!-- =================================================================== -->
+    <section id="tab-analytics" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Module 9 Feedback Scorecard & Form (7 Cols) -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-lg">
+            <div class="border-b border-slate-800 pb-3">
+              <span class="text-xs font-mono text-indigo-400">MODULE 9 • PANDAS-STYLE FEATURE SCORECARD</span>
+              <h3 class="text-base font-semibold text-white">Feature Rating & Sentiment Summary (Lowest Rating First)</h3>
+            </div>
+            <div class="mt-4 overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead>
+                  <tr class="border-b border-slate-800 text-slate-400">
+                    <th class="pb-2.5 font-medium">Feature</th>
+                    <th class="pb-2.5 font-medium">Avg Rating</th>
+                    <th class="pb-2.5 font-medium">Count</th>
+                    <th class="pb-2.5 font-medium">Dominant Sentiment</th>
+                  </tr>
+                </thead>
+                <tbody id="m9-summary-body" class="divide-y divide-slate-800/70"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Add Feedback + Raw Records -->
+          <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-lg">
+            <h4 class="text-sm font-semibold text-white mb-3">Log New User Feedback Entry</h4>
+            <form id="feedback-form" class="grid grid-cols-1 gap-3 sm:grid-cols-4">
+              <input
+                id="fb-user"
+                type="text"
+                placeholder="User (e.g. User6)"
+                required
+                class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none"
+              />
+              <select
+                id="fb-feature"
+                class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none"
+              >
+                <option value="Fast loading times">Fast loading times</option>
+                <option value="Cashback rewards">Cashback rewards</option>
+                <option value="Intuitive navigation">Intuitive navigation</option>
+                <option value="Robust search functionality">Robust search functionality</option>
+                <option value="Free delivery">Free delivery</option>
+                <option value="User-friendly interface">User-friendly interface</option>
+                <option value="Free trial period">Free trial period</option>
+                <option value="Responsive design">Responsive design</option>
+              </select>
+              <select
+                id="fb-rating"
+                class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none"
+              >
+                <option value="5">5 - Excellent</option>
+                <option value="4">4 - Good</option>
+                <option value="3">3 - Mixed</option>
+                <option value="2">2 - Poor</option>
+                <option value="1">1 - Critical</option>
+              </select>
+              <button
+                type="submit"
+                class="rounded-xl bg-indigo-600 hover:bg-indigo-500 px-3 py-2 text-xs font-semibold text-white transition"
+              >
+                Add Feedback
+              </button>
+              <input
+                id="fb-text"
+                type="text"
+                placeholder="Feedback comment (e.g. Great rewards, but checkout feels confusing)..."
+                required
+                class="sm:col-span-4 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none"
+              />
+            </form>
+
+            <div class="mt-4 space-y-2 max-h-56 overflow-y-auto" id="m9-records-list"></div>
+          </div>
+        </div>
+
+        <!-- Experiment Audit Trail JSON Viewer (5 Cols) -->
+        <div class="lg:col-span-5 flex flex-col rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-lg">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-xs font-mono text-emerald-400">EXPERIMENT AUDIT REGISTRY</span>
+              <h3 class="text-base font-semibold text-white">experiment_results.json</h3>
+            </div>
+            <button
+              id="btn-download-json"
+              class="rounded-xl border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 text-xs font-semibold text-emerald-300 transition"
+            >
+              Download JSON
+            </button>
+          </div>
+          <p class="mt-2.5 text-xs text-slate-400">
+            Every single-user simulation or cohort benchmark appends a versioned audit record with UTC timestamp.
+          </p>
+          <pre
+            id="json-viewer"
+            class="mt-3 flex-1 max-h-[520px] overflow-auto rounded-xl border border-slate-800 bg-slate-950 p-3.5 font-mono text-xs leading-relaxed text-emerald-300"
+          ></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // SEEDED PRNG UTILITY (Mulberry32) FOR REPRODUCIBLE SIMULATIONS
+    // =========================================================================
+    function createRng(seed) {
+      if (seed === null || seed === undefined || seed === "" || Number.isNaN(Number(seed))) {
+        return {
+          random: () => Math.random(),
+          randint: (min, max) => Math.floor(Math.random() * (max - min + 1)) + min,
+          choice: (arr) => arr[Math.floor(Math.random() * arr.length)],
+          choices: (arr, weights) => {
+            const total = weights.reduce((a, b) => a + b, 0);
+            let r = Math.random() * total;
+            for (let i = 0; i < arr.length; i++) {
+              r -= weights[i];
+              if (r <= 0) return arr[i];
+            }
+            return arr[arr.length - 1];
+          },
+        };
+      }
+      let a = Number(seed) >>> 0;
+      const rand = () => {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+      return {
+        random: rand,
+        randint: (min, max) => Math.floor(rand() * (max - min + 1)) + min,
+        choice: (arr) => arr[Math.floor(rand() * arr.length)],
+        choices: (arr, weights) => {
+          const total = weights.reduce((a, b) => a + b, 0);
+          let r = rand() * total;
+          for (let i = 0; i < arr.length; i++) {
+            r -= weights[i];
+            if (r <= 0) return arr[i];
+          }
+          return arr[arr.length - 1];
+        },
+      };
+    }
+
+    // =========================================================================
+    // MODULE 1: PERSONA GENERATOR
+    // =========================================================================
+    const FIRST_NAMES = [
+      "Aarav", "Ananya", "Rohan", "Priya", "Vikram", "Neha", "Kabir", "Meera",
+      "Arjun", "Diya", "Siddharth", "Kavya", "Aditya", "Ishita", "Dev", "Nandini",
+      "Liam", "Maya", "Noah", "Elena", "Ethan", "Sophia", "Lucas", "Aria"
+    ];
+
+    const LAST_NAMES = [
+      "Sharma", "Patel", "Verma", "Nair", "Mehta", "Reddy", "Kapoor", "Iyer",
+      "Joshi", "Malhotra", "Kulkarni", "Gupta", "Bhatia", "Sen", "Rao", "Das",
+      "Chen", "Carter", "Bennett", "Kim", "Patel", "Rivera", "Brooks", "Hayes"
+    ];
+
+    const OCCUPATION_CONFIG = {
+      Student: {
+        age: [18, 25],
+        budget: [["low", "medium", "high"], [0.65, 0.30, 0.05]],
+        interests: [["technology", "education", "shopping", "finance", "healthcare"], [0.35, 0.30, 0.20, 0.10, 0.05]],
+        tension: "Stretching a tight budget while keeping up with peers",
+      },
+      "Software Engineer": {
+        age: [22, 48],
+        budget: [["low", "medium", "high"], [0.10, 0.45, 0.45]],
+        interests: [["technology", "finance", "shopping", "healthcare", "education"], [0.45, 0.25, 0.15, 0.08, 0.07]],
+        tension: "High willingness to pay, low patience for clunky UX",
+      },
+      "Business Owner": {
+        age: [26, 60],
+        budget: [["low", "medium", "high"], [0.08, 0.32, 0.60]],
+        interests: [["finance", "technology", "shopping", "healthcare", "education"], [0.40, 0.25, 0.15, 0.10, 0.10]],
+        tension: "Focused on ROI and time saved over flashy extras",
+      },
+      Teacher: {
+        age: [24, 60],
+        budget: [["low", "medium", "high"], [0.25, 0.55, 0.20]],
+        interests: [["education", "healthcare", "shopping", "finance", "technology"], [0.45, 0.20, 0.15, 0.10, 0.10]],
+        tension: "Values clear practical benefit and steady reliability",
+      },
+      Homemaker: {
+        age: [24, 60],
+        budget: [["low", "medium", "high"], [0.25, 0.55, 0.20]],
+        interests: [["shopping", "healthcare", "education", "finance", "technology"], [0.38, 0.27, 0.15, 0.12, 0.08]],
+        tension: "Balancing household needs, safety, and everyday value",
+      },
+    };
+
+    function generatePersona(seed = null, overrides = {}) {
+      const rng = createRng(seed);
+      const occupations = Object.keys(OCCUPATION_CONFIG);
+      const occupation = overrides.occupation || rng.choice(occupations);
+      const cfg = OCCUPATION_CONFIG[occupation];
+      const num = overrides.num || rng.randint(100, 999);
+      const fullName = overrides.fullName || `${rng.choice(FIRST_NAMES)} ${rng.choice(LAST_NAMES)}`;
+
+      return {
+        name: `user_${num}`,
+        full_name: fullName,
+        age: rng.randint(cfg.age[0], cfg.age[1]),
+        occupation,
+        interests: overrides.interests || rng.choices(cfg.interests[0], cfg.interests[1]),
+        budget: overrides.budget || rng.choices(cfg.budget[0], cfg.budget[1]),
+        life_tension: cfg.tension,
+      };
+    }
+
+    // =========================================================================
+    // MODULE 2: BEHAVIOR MAPPING
+    // =========================================================================
+    const OCCUPATION_BEHAVIOR_MAP = {
+      Student: "Price Conscious",
+      "Software Engineer": "Technology Focused",
+      "Business Owner": "Value Focused",
+      Teacher: "Value Education",
+      Homemaker: "Family Oriented",
+    };
+
+    const BEHAVIOR_DRIVERS = {
+      "Price Conscious": ["discounts", "low_entry_cost", "deals"],
+      "Technology Focused": ["speed", "modern_ux", "smart_features"],
+      "Value Focused": ["roi", "time_saved", "long_term_worth"],
+      "Value Education": ["clarity", "practical_benefit", "trust"],
+      "Family Oriented": ["safety", "household_fit", "reliability"],
+      "Convenience Focused": ["simplicity", "zero_friction", "availability"],
+    };
+
+    function deriveBuyingStyle(persona) {
+      if (persona.budget === "low") return "Deal & Essential Seeker";
+      if (persona.budget === "high" && persona.age <= 32) return "Fast & Trend-Driven Adopter";
+      if (persona.budget === "high") return "Quality & Long-Term Planner";
+      return "Balanced Evaluator";
+    }
+
+    function generateBehaviour(persona) {
+      const behavior = OCCUPATION_BEHAVIOR_MAP[persona.occupation] || "Convenience Focused";
+      return {
+        ...persona,
+        behavior,
+        buying_style: deriveBuyingStyle(persona),
+        shopping_drivers: BEHAVIOR_DRIVERS[behavior] || BEHAVIOR_DRIVERS["Convenience Focused"],
+      };
+    }
+
+    // =========================================================================
+    // MODULE 3: STATEFUL USER MEMORY (WITH CLEAN FACT EXTRACTION & RECALL)
+    // =========================================================================
+    class UserMemory {
+      constructor(maxItems = 20) {
+        this.memory = [];
+        this.maxItems = maxItems;
+      }
+
+      cleanAnswer(answer) {
+        let text = String(answer || "").trim();
+        text = text.replace(/\s*\(Keeping in mind earlier note on .*$/, "");
+        if (text.includes("->")) {
+          text = text.split("->").slice(1).join("->").trim();
+        }
+        return text;
+      }
+
+      setMemory(question, answer) {
+        const clean = this.cleanAnswer(answer);
+        const existingIdx = this.memory.findIndex((item) => item.question === question);
+        if (existingIdx !== -1) {
+          this.memory[existingIdx] = { question, answer: clean };
+          return;
+        }
+        this.memory.push({ question, answer: clean });
+        if (this.memory.length > this.maxItems) {
+          this.memory.shift();
+        }
+      }
+
+      getMemory() {
+        return this.memory;
+      }
+
+      recallRelevant(currentQuestion) {
+        if (!this.memory.length) return null;
+        const stopWords = new Set(["what", "how", "would", "that", "about", "with", "your", "this", "for", "the", "you"]);
+        const tokens = new Set(
+          (currentQuestion.toLowerCase().match(/[a-zA-Z]+/g) || []).filter((w) => w.length > 2 && !stopWords.has(w))
+        );
+
+        let bestItem = this.memory[this.memory.length - 1];
+        let bestScore = 0;
+        for (const item of this.memory) {
+          const itemTokens = new Set(`${item.question} ${item.answer}`.toLowerCase().match(/[a-zA-Z]+/g) || []);
+          let overlap = 0;
+          tokens.forEach((t) => {
+            if (itemTokens.has(t)) overlap++;
+          });
+          if (overlap > bestScore) {
+            bestScore = overlap;
+            bestItem = item;
+          }
+        }
+        return bestItem;
+      }
+
+      summarizeSession() {
+        const combined = this.memory.map((m) => `${m.question} ${m.answer}`.toLowerCase()).join(" ");
+        const themes = [];
+        if (/(fee|price|budget|cost|discount)/.test(combined)) themes.push("pricing_&_fees");
+        if (/(fast|speed|delivery|slow|checkout)/.test(combined)) themes.push("speed_&_convenience");
+        if (/(fair|trust|transparent|safe)/.test(combined)) themes.push("fairness_&_trust");
+        return {
+          total_turns: this.memory.length,
+          detected_themes: themes.length ? themes : ["general_feedback"],
+        };
+      }
+
+      deleteMemory(question) {
+        this.memory = this.memory.filter((item) => item.question !== question);
+      }
+
+      clearMemory() {
+        this.memory = [];
+      }
+    }
+
+    // =========================================================================
+    // MODULE 4: PERSONA-AWARE PSYCHOLOGY & COGNITIVE BIASES
+    // =========================================================================
+    const PERSONALITY_TO_DECISION = {
+      Analytical: [["Rational", "Intuitive", "Impulsive"], [0.70, 0.20, 0.10]],
+      Introverted: [["Rational", "Intuitive", "Impulsive"], [0.55, 0.30, 0.15]],
+      Extroverted: [["Rational", "Intuitive", "Impulsive"], [0.25, 0.40, 0.35]],
+      Creative: [["Rational", "Intuitive", "Impulsive"], [0.20, 0.50, 0.30]],
+      Empathetic: [["Rational", "Intuitive", "Impulsive"], [0.35, 0.50, 0.15]],
+    };
+
+    const BUDGET_TO_PRICE_SENSITIVITY = {
+      low: [["Price sensitive", "Price indifferent"], [0.85, 0.15]],
+      medium: [["Price sensitive", "Price indifferent"], [0.55, 0.45]],
+      high: [["Price sensitive", "Price indifferent"], [0.20, 0.80]],
+    };
+
+    const DECISION_TO_BIAS = {
+      Rational: ["Loss aversion", "Feature-comparison anchoring"],
+      Intuitive: ["Social proof seeker", "Brand familiarity bias"],
+      Impulsive: ["Scarcity & FOMO trigger", "Instant-gratification bias"],
+    };
+
+    function generatePsychology(persona = {}, seed = null) {
+      const rng = createRng(seed);
+      const personalities = ["Introverted", "Extroverted", "Analytical", "Creative", "Empathetic"];
+      const cognitives = ["Visual", "Auditory", "Kinesthetic"];
+
+      const personality = rng.choice(personalities);
+      const cognitive = rng.choice(cognitives);
+      const [dChoices, dWeights] = PERSONALITY_TO_DECISION[personality];
+      const decision = rng.choices(dChoices, dWeights);
+
+      let priceSensitivity;
+      if (persona.budget && BUDGET_TO_PRICE_SENSITIVITY[persona.budget]) {
+        const [psChoices, psWeights] = BUDGET_TO_PRICE_SENSITIVITY[persona.budget];
+        priceSensitivity = rng.choices(psChoices, psWeights);
+      } else {
+        priceSensitivity = rng.choice(["Price sensitive", "Price indifferent"]);
+      }
+
+      const trustThreshold =
+        personality === "Analytical" || priceSensitivity === "Price sensitive"
+          ? "High skepticism"
+          : rng.choice(["Moderate", "Quick to trust"]);
+
+      const patienceLevel =
+        decision === "Impulsive" || persona.behavior === "Technology Focused"
+          ? "Low"
+          : rng.choice(["Medium", "High"]);
+
+      const cognitiveBias = rng.choice(DECISION_TO_BIAS[decision]);
+
+      return {
+        personality_trait: personality,
+        cognitive_style: cognitive,
+        decision_making_style: decision,
+        price_sensitivity: priceSensitivity,
+        trust_threshold: trustThreshold,
+        patience_level: patienceLevel,
+        cognitive_bias: cognitiveBias,
+      };
+    }
+
+    // =========================================================================
+    // MODULE 5: DYNAMIC NATURAL-LANGUAGE DIALOGUE ENGINE
+    // =========================================================================
+    const OCCUPATION_VOICE = {
+      Student: {
+        openers: [
+          "Honestly, on a student budget,",
+          "Look, as someone still in college,",
+          "To be real with you,",
+          "From my perspective,",
+        ],
+        closers: [
+          "Every rupee or dollar counts when I'm splitting expenses.",
+          "If there's a free workaround or student perk, I'm taking that every time.",
+          "I just don't like getting hit with surprise extras right at the end.",
+        ],
+      },
+      "Software Engineer": {
+        openers: [
+          "Looking at the UX flow here,",
+          "From a product and latency standpoint,",
+          "Practically speaking,",
+          "Here's how I evaluate this:",
+        ],
+        closers: [
+          "If the checkout pipeline feels bloated or slow, I'll drop off immediately.",
+          "Clean defaults and transparent pricing win my trust way faster than gimmicks.",
+          "I'm happy to pay for genuine speed, not artificial friction.",
+        ],
+      },
+      "Business Owner": {
+        openers: [
+          "When I weigh the ROI,",
+          "Time is my biggest bottleneck, so",
+          "In my day-to-day business,",
+          "Bottom line for me:",
+        ],
+        closers: [
+          "If it saves me twenty minutes of hassle, it pays for itself.",
+          "Predictable terms and zero hidden catches matter most.",
+          "I stick with tools that deliver measurable value right out of the gate.",
+        ],
+      },
+      Teacher: {
+        openers: [
+          "When I compare options carefully,",
+          "I always look for clear, straightforward terms—so",
+          "Thinking this through methodically,",
+          "For me, fairness and clarity come first:",
+        ],
+        closers: [
+          "When expectations are laid out honestly upfront, I feel much more comfortable committing.",
+          "Practical everyday usefulness matters far more than flashy promises.",
+          "I appreciate being given a clear choice rather than feeling pressured.",
+        ],
+      },
+      Homemaker: {
+        openers: [
+          "Managing our household routine,",
+          "When I'm buying for the family,",
+          "For everyday reliability,",
+          "Keeping things practical at home,",
+        ],
+        closers: [
+          "I want dependable service without extra charges sneaking onto the bill.",
+          "Simple, stress-free checkout makes me far more likely to come back.",
+          "Good value and trustworthy support are what keep me loyal.",
+        ],
+      },
+    };
+
+    function detectTopicIntent(question) {
+      const q = (question || "").toLowerCase();
+      if (/(slower|slow|no-fee|no fee|alternative|option|trade-off)/.test(q)) return "tradeoff";
+      if (/(complete|purchase|abandon|buy|checkout|affect|decision)/.test(q)) return "conversion";
+      if (/(fair|trust|safe|reliable|honest|transparent)/.test(q)) return "fairness";
+      if (/(price|fee|cost|budget|discount|pay|subscription|charge)/.test(q)) return "pricing";
+      if (/(fast|speed|delivery|perform|time|lag)/.test(q)) return "speed";
+      if (/(compare|competitor|feature|expect)/.test(q)) return "comparison";
+      return "general";
+    }
+
+    function weaveOrganicMemory(recalled, currentTopic) {
+      if (!recalled) return "";
+      const rq = recalled.question.toLowerCase();
+      if (rq.includes("budget")) {
+        return "Like I mentioned earlier about keeping my budget in check, ";
+      }
+      if (rq.includes("interest")) {
+        return `Building on what I shared about my focus on ${recalled.answer}, `;
+      }
+      if (rq.includes("fee") || rq.includes("convenience")) {
+        return "Going back to what I just said about that checkout fee, ";
+      }
+      if (rq.includes("purchase") || rq.includes("affect")) {
+        return "Tying this back to whether I'd actually finish checking out, ";
+      }
+      if (rq.includes("slower") || rq.includes("no-fee")) {
+        return "Given what we just talked about regarding the free slower option, ";
+      }
+      return "Following up on my earlier point, ";
+    }
+
+    function determineReplyTone(topic, persona, psychology, scenario) {
+      const isPriceSensitive = psychology.price_sensitivity === "Price sensitive";
+      const lowPatience = psychology.patience_level === "Low";
+
+      if (topic === "pricing" && scenario.fee >= 4.99 && isPriceSensitive) {
+        return { label: "Skeptical & Resistant", color: "rose" };
+      }
+      if (topic === "pricing" && scenario.fee === 0) {
+        return { label: "Reassured & Positive", color: "emerald" };
+      }
+      if (topic === "speed" && scenario.speed === "slow" && lowPatience) {
+        return { label: "Frustrated by Friction", color: "rose" };
+      }
+      if (topic === "tradeoff" || topic === "fairness") {
+        return { label: "Thoughtful & Pragmatic", color: "indigo" };
+      }
+      if (psychology.decision_making_style === "Impulsive") {
+        return { label: "Fast-Moving & Direct", color: "amber" };
+      }
+      return { label: "Analytical & Measured", color: "emerald" };
+    }
+
+    function generateAnswer(question, persona, psychology, memory) {
+      const scenario = state.scenario || { fee: 1.99, trial: 30, cashback: 5, speed: "fast" };
+      const topic = detectTopicIntent(question);
+      const voice = OCCUPATION_VOICE[persona.occupation] || OCCUPATION_VOICE.Teacher;
+
+      // Pick deterministic-feeling varied opener/closer based on question length + turn count
+      const turnIdx = memory ? memory.getMemory().length : 0;
+      const opener = voice.openers[(question.length + turnIdx) % voice.openers.length];
+      const closer = voice.closers[(question.length * 2 + turnIdx) % voice.closers.length];
+
+      const recalled = memory ? memory.recallRelevant(question) : null;
+      const memoryBridge = weaveOrganicMemory(recalled, topic);
+
+      const isPriceSensitive = psychology.price_sensitivity === "Price sensitive";
+      const isRational = psychology.decision_making_style === "Rational";
+      const isImpulsive = psychology.decision_making_style === "Impulsive";
+      const bias = psychology.cognitive_bias || "Loss aversion";
+
+      let coreThought = "";
+      if (topic === "pricing") {
+        if (scenario.fee === 0) {
+          coreThought =
+            "seeing a $0 checkout fee immediately takes the pressure off. I don't feel nickeled-and-dimed right before paying.";
+        } else if (isPriceSensitive) {
+          coreThought = `tacking on a $${scenario.fee.toFixed(2)} convenience fee right at checkout triggers my ${bias.toLowerCase()}—it feels like an unnecessary penalty unless I'm getting clear cashback or real urgency out of it.`;
+        } else {
+          coreThought = `a $${scenario.fee.toFixed(2)} fee isn't a dealbreaker on its own, provided the speed upgrade is genuinely noticeable and shown upfront.`;
+        }
+      } else if (topic === "conversion") {
+        if (scenario.fee > 0 && isPriceSensitive) {
+          coreThought = `honestly, there's a high chance I'd pause or abandon my cart to compare alternatives, especially without a ${scenario.cashback > 0 ? scenario.cashback + "% cashback offset" : "discount code"}.`;
+        } else if (isImpulsive) {
+          coreThought =
+            "if I'm already excited to buy, I'll probably push through once—though if the checkout takes too many steps, I'll lose momentum and bounce.";
+        } else {
+          coreThought =
+            "I'd still complete the order if the total value checks out, as long as there aren't any last-second surprises on the payment screen.";
+        }
+      } else if (topic === "tradeoff") {
+        if (psychology.patience_level === "Low" && !isPriceSensitive) {
+          coreThought =
+            "having a free slower tier is nice in principle, though with my low patience for waiting, I'd still lean toward the faster lane if the surcharge stays reasonable.";
+        } else {
+          coreThought =
+            "offering a zero-fee standard delivery option changes everything—I'm completely fine waiting an extra day or two when I know I'm keeping my money.";
+        }
+      } else if (topic === "fairness") {
+        coreThought = `make the no-fee option the default, show all costs before I even enter my card details, and back it with ${scenario.trial > 0 ? `a ${scenario.trial}-day risk-free trial` : "clear, upfront guarantees"}.`;
+      } else if (topic === "speed") {
+        coreThought =
+          scenario.speed === "slow"
+            ? "right now, laggy load times feel frustrating—if pages stall, I immediately doubt how reliable the rest of the service will be."
+            : "fast, responsive performance makes the whole experience effortless and keeps me focused on what I actually came to buy.";
+      } else {
+        coreThought = isRational
+          ? `I weigh the concrete trade-offs—especially ${persona.shopping_drivers.slice(0, 2).join(" and ")}—before deciding if a product deserves a spot in my routine.`
+          : `I go by how smooth and trustworthy the experience feels right away, especially around ${persona.shopping_drivers[0]}.`;
+      }
+
+      const tone = determineReplyTone(topic, persona, psychology, scenario);
+      const naturalReply = `${memoryBridge}${opener} ${coreThought} ${closer}`;
+
+      return {
+        text: naturalReply,
+        tone,
+        topic,
+      };
+    }
+
+    // =========================================================================
+    // MODULE 6: FEATURE TESTING & COHORT BENCHMARK (A/B SCENARIO AWARE)
+    // =========================================================================
+    const FEATURES = [
+      "User-friendly interface",
+      "Fast loading times",
+      "Free trial period",
+      "Cashback rewards",
+      "Intuitive navigation",
+      "Responsive design",
+      "Robust search functionality",
+    ];
+
+    const FEATURE_WEIGHTS = {
+      "Cashback rewards": {
+        behavior: { "Price Conscious": 0.25, "Technology Focused": -0.05 },
+        price_sensitivity: { "Price sensitive": 0.20, "Price indifferent": -0.10 },
+        budget: { low: 0.15, high: -0.08 },
+      },
+      "Free trial period": {
+        behavior: { "Price Conscious": 0.20, "Value Education": 0.15 },
+        price_sensitivity: { "Price sensitive": 0.20, "Price indifferent": -0.05 },
+      },
+      "Fast loading times": {
+        behavior: { "Technology Focused": 0.25 },
+        interests: { technology: 0.15 },
+        patience_level: { Low: 0.12 },
+      },
+      "Robust search functionality": {
+        behavior: { "Technology Focused": 0.20, "Value Focused": 0.15 },
+        interests: { technology: 0.15 },
+      },
+      "User-friendly interface": {
+        behavior: { "Convenience Focused": 0.20, "Family Oriented": 0.15 },
+        patience_level: { Low: 0.08 },
+      },
+      "Intuitive navigation": {
+        behavior: { "Convenience Focused": 0.15, "Family Oriented": 0.15 },
+      },
+      "Responsive design": {
+        behavior: { "Convenience Focused": 0.15, "Technology Focused": 0.10 },
+        interests: { shopping: 0.10 },
+      },
+    };
+
+    function calculateFeatureScore(feature, persona = {}, psychology = {}) {
+      const scenario = state.scenario || { fee: 1.99, trial: 30, cashback: 5, speed: "fast" };
+      let score = 0.45;
+      const w = FEATURE_WEIGHTS[feature] || {};
+      score += (w.behavior && w.behavior[persona.behavior]) || 0;
+      score += (w.interests && w.interests[persona.interests]) || 0;
+      score += (w.budget && w.budget[persona.budget]) || 0;
+      score += (w.price_sensitivity && w.price_sensitivity[psychology.price_sensitivity]) || 0;
+      score += (w.patience_level && w.patience_level[psychology.patience_level]) || 0;
+
+      // Live A/B scenario modifiers
+      if (feature === "Cashback rewards") {
+        if (scenario.cashback === 0) score -= 0.30;
+        else if (scenario.cashback >= 10) score += 0.15;
+      }
+      if (feature === "Free trial period") {
+        if (scenario.trial === 0) score -= 0.32;
+        else if (scenario.trial >= 30) score += 0.12;
+      }
+      if (feature === "Fast loading times") {
+        if (scenario.speed === "slow") score -= 0.30;
+        else if (scenario.speed === "moderate") score -= 0.10;
+      }
+      if (scenario.fee >= 4.99 && psychology.price_sensitivity === "Price sensitive") {
+        score -= 0.06;
+      }
+
+      return Number(Math.max(0.1, Math.min(0.9, score)).toFixed(2));
+    }
+
+    function testFeatures(persona, psychology, rng = createRng()) {
+      return FEATURES.map((feature) => {
+        const prob = calculateFeatureScore(feature, persona, psychology);
+        const outcome = rng.random() < prob ? "Pass" : "Fail";
+        return { feature, probability: prob, outcome };
+      });
+    }
+
+    // =========================================================================
+    // MODULE 7 & 8: DYNAMIC JOURNEY FUNNEL & SYNTHESIS AGENT
+    // =========================================================================
+    function simulateJourney(persona, psychology = {}) {
+      const scenario = state.scenario || { fee: 1.99, trial: 30, cashback: 5, speed: "fast" };
+      const steps = [
+        { stage: "Discovery", label: "Identify the problem", tag: null, status: "smooth" },
+        { stage: "Discovery", label: "Research potential solutions", tag: null, status: "smooth" },
+        { stage: "Evaluation", label: "Evaluate the options", tag: null, status: "smooth" },
+        { stage: "Evaluation", label: "Make a decision", tag: null, status: "smooth" },
+        { stage: "Evaluation", label: "Implement the solution", tag: null, status: "smooth" },
+        { stage: "In-App", label: "Open Application", tag: null, status: "smooth" },
+        { stage: "In-App", label: "Search for products/services", tag: null, status: "smooth" },
+        { stage: "In-App", label: "View product/service details", tag: null, status: "smooth" },
+        { stage: "Conversion", label: "Compare options and read reviews", tag: null, status: "smooth" },
+        { stage: "Conversion", label: "Add to cart or select service", tag: null, status: "smooth" },
+        { stage: "Conversion", label: "Proceed to checkout", tag: null, status: "smooth" },
+        { stage: "Conversion", label: "Enter payment and shipping information", tag: null, status: "smooth" },
+        { stage: "Conversion", label: "Confirm order and complete purchase", tag: null, status: "smooth" },
+      ];
+
+      if (scenario.speed === "slow") {
+        const openIdx = steps.findIndex((s) => s.label === "Open Application");
+        steps[openIdx] = {
+          stage: "In-App",
+          label: "Open Application — experiences 4.8s cold-start lag",
+          tag: "Latency Friction",
+          status: "friction",
+        };
+      }
+
+      if (persona.budget === "low" || psychology.price_sensitivity === "Price sensitive") {
+        const idx = steps.findIndex((s) => s.label === "Compare options and read reviews") + 1;
+        steps.splice(idx, 0, {
+          stage: "Conversion",
+          label:
+            scenario.cashback > 0
+              ? `Applies ${scenario.cashback}% cashback & searches promo codes`
+              : "Hunts for promo codes (no cashback available)",
+          tag: "Price-Check Trigger",
+          status: scenario.cashback > 0 ? "boost" : "friction",
+        });
+      }
+
+      if (persona.behavior === "Technology Focused") {
+        const idx = steps.findIndex((s) => s.label === "View product/service details") + 1;
+        steps.splice(idx, 0, {
+          stage: "In-App",
+          label: "Inspects technical specs, API integrations, and speed",
+          tag: "Tech-Focused Trigger",
+          status: "boost",
+        });
+      }
+
+      if (scenario.fee > 0 && psychology.price_sensitivity === "Price sensitive") {
+        const checkoutIdx = steps.findIndex((s) => s.label === "Proceed to checkout");
+        if (checkoutIdx !== -1) {
+          steps[checkoutIdx] = {
+            stage: "Conversion",
+            label: `Hesitates at checkout over $${scenario.fee.toFixed(2)} convenience fee`,
+            tag: scenario.fee >= 4.99 ? "High Drop-Off Risk" : "Fee Friction",
+            status: "friction",
+          };
+        }
+      } else if (psychology.patience_level === "Low") {
+        const checkoutIdx = steps.findIndex((s) => s.label === "Proceed to checkout");
+        if (checkoutIdx !== -1) {
+          steps[checkoutIdx] = {
+            stage: "Conversion",
+            label: "Proceeds to fast one-tap checkout (low friction tolerance)",
+            tag: "Fast-Track Checkout",
+            status: "boost",
+          };
+        }
+      }
+
+      // Compute realistic estimated conversion probability
+      let convProb = 68;
+      if (scenario.fee === 0) convProb += 14;
+      else if (scenario.fee >= 4.99 && psychology.price_sensitivity === "Price sensitive") convProb -= 24;
+      else if (scenario.fee > 0 && psychology.price_sensitivity === "Price sensitive") convProb -= 11;
+
+      if (scenario.trial >= 30) convProb += 9;
+      if (scenario.cashback >= 5) convProb += 7;
+      if (scenario.speed === "slow") convProb -= 18;
+      if (psychology.patience_level === "Low" && scenario.speed === "fast") convProb += 6;
+
+      convProb = Math.max(15, Math.min(96, convProb));
+
+      const numbered = steps.map((s, i) => ({ stepNumber: i + 1, ...s }));
+      return { steps: numbered, conversionProb: convProb };
+    }
+
+    function synthesisAgent(persona, psychology, featureResults, journeyData) {
+      const passedCount = featureResults.filter((f) => f.outcome === "Pass").length;
+      const passRate = Number(((passedCount / featureResults.length) * 100).toFixed(1));
+      const convProb = journeyData.conversionProb;
+      const compositeFit = Math.round(passRate * 0.5 + convProb * 0.5);
+
+      let verdict = "Low Fit — Revisit Value & Pricing";
+      let tone = "rose";
+      if (compositeFit >= 70) {
+        verdict = "High Adoption Fit";
+        tone = "emerald";
+      } else if (compositeFit >= 48) {
+        verdict = "Moderate Fit — Optimize Friction Points";
+        tone = "amber";
+      }
+
+      const scenario = state.scenario || { fee: 1.99, trial: 30, cashback: 5, speed: "fast" };
+      const recommendations = [];
+      if (scenario.fee > 0 && psychology.price_sensitivity === "Price sensitive") {
+        recommendations.push(`Waive the $${scenario.fee.toFixed(2)} convenience fee or offer a free slower delivery default.`);
+      }
+      if (scenario.speed === "slow") {
+        recommendations.push("Reduce initial app load time below 1.0s to prevent early bounce.");
+      }
+      if (scenario.trial === 0 && psychology.trust_threshold === "High skepticism") {
+        recommendations.push("Introduce a 14- or 30-day free trial to lower perceived commitment risk.");
+      }
+      if (recommendations.length === 0) {
+        recommendations.push("Current pricing, speed, and incentive mix aligns strongly with this segment.");
+      }
+
+      return {
+        segment: `${persona.occupation} (${persona.behavior})`,
+        passRate,
+        convProb,
+        compositeFit,
+        verdict,
+        tone,
+        journeyStepsCount: journeyData.steps.length,
+        recommendations,
+      };
+    }
+
+    // =========================================================================
+    // MODULE 9: FEEDBACK SENTIMENT ANALYTICS
+    // =========================================================================
+    const NEGATIVE_CUES = ["slow", "crash", "crashes", "confusing", "broken", "bug", "terrible", "frustrating"];
+    const MIXED_CUES = ["but", "wish", "however", "though", "could be better"];
+
+    function classifySentiment(text, rating) {
+      const lower = (text || "").toLowerCase();
+      if (rating <= 2 || (NEGATIVE_CUES.some((w) => lower.includes(w)) && rating < 4)) {
+        if (MIXED_CUES.some((w) => lower.includes(w)) && rating >= 3) return "Mixed / Friction";
+        return "Negative";
+      }
+      if (MIXED_CUES.some((w) => lower.includes(w)) || rating === 3) return "Mixed / Friction";
+      return "Positive";
+    }
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    const SCRIPTED_QUESTIONS = [
+      "What do you think about adding a small convenience fee for faster checkout?",
+      "How would that affect whether you complete your purchase?",
+      "What if we offered a no-fee option with slightly slower delivery?",
+      "Overall, what would make this feel fair to you?",
+    ];
+
+    const state = {
+      persona: null,
+      psychology: null,
+      scenario: {
+        fee: 1.99,
+        trial: 30,
+        cashback: 5,
+        speed: "fast",
+      },
+      memory: new UserMemory(),
+      transcript: [],
+      featureResults: [],
+      cohortRanking: [],
+      cohortCount: 10,
+      journeyData: { steps: [], conversionProb: 68 },
+      synthesis: null,
+      isSimulatingLive: false,
+      feedbackRecords: [
+        { user: "User1", feedback: "I love the new interface, it's very intuitive and user-friendly.", feature: "Free delivery", rating: 5 },
+        { user: "User2", feedback: "The app is too slow and crashes frequently.", feature: "Fast loading times", rating: 2 },
+        { user: "User3", feedback: "I appreciate the cashback rewards, but the process is confusing.", feature: "Cashback rewards", rating: 3 },
+        { user: "User4", feedback: "The search functionality is robust and helps me find products quickly.", feature: "Robust search functionality", rating: 4 },
+        { user: "User5", feedback: "The navigation is intuitive, but I wish there were more customization options.", feature: "Intuitive navigation", rating: 4 },
+      ],
+      experiments: [
+        {
+          experiment_id: "exp_001",
+          product: "Product X",
+          version: "1.0",
+          date: "2024-06-15",
+          number_of_users: 1000,
+          status: "completed",
+          results:
+            "Free delivery and fast loading times were the most appreciated features, with a 75% pass rate among users. Price sensitivity was a significant factor in user satisfaction, indicating that future iterations should focus on transparent pricing and value propositions.",
+          saved_at: "2024-06-15T10:30:00.000Z",
+        },
+      ],
+    };
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.add("hidden"), 2800);
+    }
+
+    function getSeedValue() {
+      const val = document.getElementById("seed-input").value;
+      return val === "" ? null : Number(val);
+    }
+
+    function seedInitialMemory(persona) {
+      state.memory.clearMemory();
+      state.memory.setMemory("What is your shopping budget?", `Budget tier: ${persona.budget}`);
+      state.memory.setMemory("What is your main interest?", persona.interests);
+    }
+
+    function initializeUser(seed = null, overrides = {}) {
+      const base = generatePersona(seed, overrides);
+      const enriched = generateBehaviour(base);
+      const psych = generatePsychology(enriched, seed);
+      state.persona = enriched;
+      state.psychology = psych;
+      state.transcript = [];
+      seedInitialMemory(enriched);
+      state.featureResults = testFeatures(enriched, psych, createRng(seed));
+      state.journeyData = simulateJourney(enriched, psych);
+      state.synthesis = synthesisAgent(enriched, psych, state.featureResults, state.journeyData);
+      renderAll();
+    }
+
+    function recalculateScenarioImpact() {
+      state.featureResults = testFeatures(state.persona, state.psychology, createRng(getSeedValue()));
+      state.journeyData = simulateJourney(state.persona, state.psychology);
+      state.synthesis = synthesisAgent(state.persona, state.psychology, state.featureResults, state.journeyData);
+      renderTestingTab();
+      renderJourneyAndSynthesis();
+    }
+
+    function logExperiment(numberOfUsers, resultsSummary) {
+      const nextNum = String(state.experiments.length + 1).padStart(3, "0");
+      state.experiments.push({
+        experiment_id: `exp_${nextNum}`,
+        product: "Product X",
+        version: "2.0-agentic",
+        date: new Date().toISOString().slice(0, 10),
+        number_of_users: numberOfUsers,
+        status: "completed",
+        results: resultsSummary,
+        saved_at: new Date().toISOString(),
+      });
+      renderExperiments();
+    }
+
+    // =========================================================================
+    // RENDER FUNCTIONS
+    // =========================================================================
+    function renderBanner() {
+      const p = state.persona;
+      const synId = `SYN_${p.name.split("_")[1]}`;
+      document.getElementById("banner-id").textContent = synId;
+      document.getElementById("banner-fullname").textContent = p.full_name;
+      document.getElementById("banner-occ").textContent = `${p.occupation}, Age ${p.age}`;
+      document.getElementById("banner-interest").textContent = p.interests;
+      document.getElementById("banner-budget").textContent = p.budget;
+      document.getElementById("banner-behavior").textContent = p.behavior;
+      document.getElementById("banner-ps").textContent = state.psychology.price_sensitivity;
+
+      document.getElementById("override-occupation").value = p.occupation;
+      document.getElementById("override-budget").value = p.budget;
+      document.getElementById("override-interest").value = p.interests;
+    }
+
+    function renderPersonaTab() {
+      const p = state.persona;
+      const psych = state.psychology;
+      document.getElementById("m1-fullname").textContent = p.full_name;
+      document.getElementById("m1-name").textContent = p.name;
+      document.getElementById("m1-syn").textContent = `SYN_${p.name.split("_")[1]}`;
+      document.getElementById("m1-age").textContent = p.age;
+      document.getElementById("m1-occupation").textContent = p.occupation;
+      document.getElementById("m1-interests").textContent = p.interests;
+      document.getElementById("m1-budget").textContent = p.budget;
+      document.getElementById("m1-tension").textContent = p.life_tension;
+
+      document.getElementById("m2-behavior").textContent = p.behavior;
+      document.getElementById("m2-buying-style").textContent = p.buying_style;
+      const driversEl = document.getElementById("m2-drivers");
+      driversEl.innerHTML = p.shopping_drivers
+        .map(
+          (d) =>
+            `<span class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-mono text-xs text-emerald-300">${d}</span>`
+        )
+        .join("");
+
+      document.getElementById("m4-personality").textContent = psych.personality_trait;
+      document.getElementById("m4-cognitive").textContent = psych.cognitive_style;
+      document.getElementById("m4-decision").textContent = psych.decision_making_style;
+      document.getElementById("m4-price").textContent = psych.price_sensitivity;
+      document.getElementById("m4-trust").textContent = psych.trust_threshold;
+      document.getElementById("m4-patience").textContent = psych.patience_level;
+      document.getElementById("m4-bias").textContent = psych.cognitive_bias;
+    }
+
+    function renderInterviewAndMemory() {
+      const promptsEl = document.getElementById("scripted-prompts");
+      promptsEl.innerHTML = SCRIPTED_QUESTIONS.map(
+        (q) =>
+          `<button type="button" data-q="${q.replace(/"/g, "&quot;")}" class="prompt-chip rounded-xl border border-slate-700 bg-slate-900 hover:border-indigo-500/60 hover:bg-slate-800 px-3 py-1.5 text-left text-xs text-slate-200 transition">${q}</button>`
+      ).join("");
+
+      promptsEl.querySelectorAll(".prompt-chip").forEach((btn) => {
+        btn.addEventListener("click", () => handleAskQuestion(btn.getAttribute("data-q")));
+      });
+
+      const chatEl = document.getElementById("chat-transcript");
+      if (state.transcript.length === 0) {
+        chatEl.innerHTML = `
+          <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-4 text-xs text-slate-400">
+            Ask a question below or click a prompt above. Module 5 synthesizes natural dialogue tailored to <strong>${state.persona.full_name}'s</strong> occupation cadence, cognitive bias, live A/B scenario settings, and recalled memory.
+          </div>`;
+      } else {
+        const synId = `SYN_${state.persona.name.split("_")[1]}`;
+        chatEl.innerHTML = state.transcript
+          .map((turn, idx) => {
+            const toneBadge =
+              turn.tone.color === "rose"
+                ? "border-rose-500/30 bg-rose-500/15 text-rose-300"
+                : turn.tone.color === "amber"
+                ? "border-amber-500/30 bg-amber-500/15 text-amber-300"
+                : turn.tone.color === "indigo"
+                ? "border-indigo-500/30 bg-indigo-500/15 text-indigo-300"
+                : "border-emerald-500/30 bg-emerald-500/15 text-emerald-300";
+            return `
+            <div class="space-y-2">
+              <div class="flex justify-end">
+                <div class="max-w-[85%] rounded-2xl rounded-tr-sm bg-indigo-600 px-4 py-2.5 text-xs sm:text-sm text-white shadow">
+                  <div class="text-[10px] uppercase tracking-wider text-indigo-200 mb-0.5">Turn ${idx + 1} • Questioner</div>
+                  ${turn.question}
+                </div>
+              </div>
+              <div class="flex justify-start">
+                <div class="max-w-[92%] rounded-2xl rounded-tl-sm border border-slate-800 bg-slate-950 px-4 py-3 text-xs sm:text-sm text-slate-200 shadow">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                    <span class="text-[11px] font-mono text-emerald-400">${state.persona.full_name} (${synId} • ${state.persona.occupation}, ${state.persona.age})</span>
+                    <span class="rounded-md border px-2 py-0.5 text-[10px] font-medium ${toneBadge}">${turn.tone.label}</span>
+                  </div>
+                  <div class="leading-relaxed text-slate-100">"${turn.answer}"</div>
+                </div>
+              </div>
+            </div>`;
+          })
+          .join("");
+        chatEl.scrollTop = chatEl.scrollHeight;
+      }
+
+      // Render Module 3 Memory
+      const summary = state.memory.summarizeSession();
+      document.getElementById("mem-count").textContent = summary.total_turns;
+      document.getElementById("mem-themes").innerHTML = summary.detected_themes
+        .map(
+          (t) =>
+            `<span class="rounded-md bg-indigo-500/15 border border-indigo-500/30 px-2 py-0.5 font-mono text-[11px] text-indigo-300">${t}</span>`
+        )
+        .join("");
+
+      const memListEl = document.getElementById("memory-list");
+      const items = state.memory.getMemory();
+      if (items.length === 0) {
+        memListEl.innerHTML = `<div class="text-xs text-slate-500 italic">Memory store is empty.</div>`;
+      } else {
+        memListEl.innerHTML = items
+          .map(
+            (item, i) => `
+            <div class="rounded-xl border border-slate-800 bg-slate-950/90 p-3 text-xs">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-semibold text-indigo-300">Q: ${item.question}</span>
+                <button data-del-q="${item.question.replace(/"/g, "&quot;")}" class="del-mem-btn text-slate-500 hover:text-rose-400 font-mono text-[11px]">✕</button>
+              </div>
+              <p class="mt-1.5 text-slate-300 leading-relaxed">${item.answer}</p>
+            </div>`
+          )
+          .join("");
+        memListEl.querySelectorAll(".del-mem-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.memory.deleteMemory(btn.getAttribute("data-del-q"));
+            renderInterviewAndMemory();
+          });
+        });
+      }
+    }
+
+    function renderTestingTab() {
+      const passedCount = state.featureResults.filter((f) => f.outcome === "Pass").length;
+      const passRate = ((passedCount / state.featureResults.length) * 100).toFixed(1);
+      document.getElementById("m6-pass-badge").textContent = `Pass Rate: ${passRate}%`;
+
+      const listEl = document.getElementById("feature-list");
+      listEl.innerHTML = state.featureResults
+        .map((item) => {
+          const isPass = item.outcome === "Pass";
+          const badgeClass = isPass
+            ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300"
+            : "border-rose-500/30 bg-rose-500/15 text-rose-300";
+          const barClass = isPass ? "bg-emerald-500" : "bg-rose-500/70";
+          return `
+            <div class="rounded-xl border border-slate-800 bg-slate-950 p-3">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-medium text-slate-100">${item.feature}</span>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-slate-400">p=${item.probability.toFixed(2)}</span>
+                  <span class="rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold ${badgeClass}">${item.outcome}</span>
+                </div>
+              </div>
+              <div class="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full ${barClass} transition-all duration-300" style="width: ${Math.round(item.probability * 100)}%"></div>
+              </div>
+            </div>`;
+        })
+        .join("");
+
+      document.getElementById("cohort-subtitle").textContent =
+        `Ranked adoption pass rate across N=${state.cohortCount} synthetic users (Fee: $${state.scenario.fee.toFixed(2)}, Cashback: ${state.scenario.cashback}%, Speed: ${state.scenario.speed}).`;
+
+      const barsEl = document.getElementById("cohort-bars");
+      barsEl.innerHTML = state.cohortRanking
+        .map(
+          (row) => `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-medium text-slate-200">${row.feature}</span>
+              <span class="font-mono font-semibold text-emerald-300">${row.pct}%</span>
+            </div>
+            <div class="h-2 w-full rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-500" style="width: ${row.pct}%"></div>
+            </div>
+          </div>`
+        )
+        .join("");
+    }
+
+    function renderJourneyAndSynthesis(activeStepIndex = -1) {
+      const steps = state.journeyData.steps;
+      const convProb = state.journeyData.conversionProb;
+      document.getElementById("m7-step-count").textContent = `${steps.length} Steps`;
+      const convBadge = document.getElementById("m7-conv-badge");
+      convBadge.textContent = `Est. Conversion: ${convProb}%`;
+      convBadge.className =
+        convProb >= 65
+          ? "rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-300"
+          : convProb >= 45
+          ? "rounded-lg bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 font-mono text-xs font-semibold text-amber-300"
+          : "rounded-lg bg-rose-500/15 border border-rose-500/30 px-2.5 py-1 font-mono text-xs font-semibold text-rose-300";
+
+      const timelineEl = document.getElementById("journey-timeline");
+      timelineEl.innerHTML = steps
+        .map((step, idx) => {
+          const isCurrentHighlight = idx === activeStepIndex;
+          let borderClass = "border-slate-800 bg-slate-950";
+          if (isCurrentHighlight) {
+            borderClass = "border-indigo-400 bg-indigo-500/15 ring-1 ring-indigo-400/50 scale-[1.01]";
+          } else if (step.status === "friction") {
+            borderClass = "border-rose-500/40 bg-rose-500/5";
+          } else if (step.status === "boost") {
+            borderClass = "border-emerald-500/40 bg-emerald-500/5";
+          }
+
+          let tagHtml = `<span class="font-mono text-[10px] uppercase text-slate-500">${step.stage}</span>`;
+          if (step.tag) {
+            const tagColor =
+              step.status === "friction"
+                ? "border-rose-500/40 bg-rose-500/15 text-rose-300"
+                : "border-emerald-500/40 bg-emerald-500/15 text-emerald-300";
+            tagHtml = `<span class="rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold ${tagColor}">${step.tag}</span>`;
+          }
+
+          return `
+            <li class="flex items-center justify-between gap-3 rounded-xl border ${borderClass} px-3.5 py-2.5 text-xs transition-all duration-200">
+              <div class="flex items-center gap-3">
+                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-slate-900 border border-slate-700 font-mono text-[11px] font-semibold text-indigo-300">
+                  ${step.stepNumber}
+                </span>
+                <span class="text-slate-100 font-medium">${step.label}</span>
+              </div>
+              ${tagHtml}
+            </li>`;
+        })
+        .join("");
+
+      const syn = state.synthesis;
+      document.getElementById("m8-segment").textContent = `${state.persona.full_name} • ${syn.segment}`;
+      const verdictEl = document.getElementById("m8-verdict");
+      verdictEl.textContent = `${syn.verdict} (${syn.passRate}% Feature Fit)`;
+      verdictEl.className =
+        syn.tone === "emerald"
+          ? "mt-1 inline-block rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-xs sm:text-sm font-bold text-emerald-300"
+          : syn.tone === "amber"
+          ? "mt-1 inline-block rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs sm:text-sm font-bold text-amber-300"
+          : "mt-1 inline-block rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-1.5 text-xs sm:text-sm font-bold text-rose-300";
+
+      const arc = document.getElementById("m8-gauge-arc");
+      arc.setAttribute("stroke-dasharray", `${syn.compositeFit}, 100`);
+      arc.className =
+        syn.tone === "emerald"
+          ? "text-emerald-400 transition-all duration-500"
+          : syn.tone === "amber"
+          ? "text-amber-400 transition-all duration-500"
+          : "text-rose-400 transition-all duration-500";
+      document.getElementById("m8-gauge-text").textContent = `${syn.compositeFit}%`;
+
+      document.getElementById("m8-recs").innerHTML = syn.recommendations
+        .map(
+          (r) =>
+            `<li class="flex items-start gap-2 rounded-lg border border-slate-800/80 bg-slate-900/80 p-2.5"><span class="text-indigo-400">→</span><span>${r}</span></li>`
+        )
+        .join("");
+    }
+
+    function renderFeedbackAndAnalytics() {
+      const grouped = {};
+      for (const rec of state.feedbackRecords) {
+        const sent = classifySentiment(rec.feedback, rec.rating);
+        if (!grouped[rec.feature]) {
+          grouped[rec.feature] = { feature: rec.feature, ratings: [], sentiments: {} };
+        }
+        grouped[rec.feature].ratings.push(rec.rating);
+        grouped[rec.feature].sentiments[sent] = (grouped[rec.feature].sentiments[sent] || 0) + 1;
+      }
+
+      const summaryRows = Object.values(grouped)
+        .map((g) => {
+          const avg = g.ratings.reduce((a, b) => a + b, 0) / g.ratings.length;
+          const dominant = Object.entries(g.sentiments).sort((a, b) => b[1] - a[1])[0][0];
+          return { feature: g.feature, avg: Number(avg.toFixed(2)), count: g.ratings.length, dominant };
+        })
+        .sort((a, b) => a.avg - b.avg);
+
+      document.getElementById("m9-summary-body").innerHTML = summaryRows
+        .map((row) => {
+          const badgeClass =
+            row.dominant === "Positive"
+              ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+              : row.dominant === "Negative"
+              ? "bg-rose-500/15 text-rose-300 border-rose-500/30"
+              : "bg-amber-500/15 text-amber-300 border-amber-500/30";
+          return `
+            <tr>
+              <td class="py-2.5 font-medium text-slate-100">${row.feature}</td>
+              <td class="py-2.5 font-mono font-semibold text-white">${row.avg} / 5</td>
+              <td class="py-2.5 font-mono text-slate-400">${row.count}</td>
+              <td class="py-2.5">
+                <span class="rounded-lg border px-2 py-0.5 text-xs font-medium ${badgeClass}">${row.dominant}</span>
+              </td>
+            </tr>`;
+        })
+        .join("");
+
+      document.getElementById("m9-records-list").innerHTML = state.feedbackRecords
+        .slice()
+        .reverse()
+        .map((rec) => {
+          const sent = classifySentiment(rec.feedback, rec.rating);
+          return `
+            <div class="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs flex items-center justify-between gap-2">
+              <div>
+                <span class="font-semibold text-indigo-300">${rec.user}</span>
+                <span class="text-slate-500">•</span>
+                <span class="text-slate-300">${rec.feature}</span>
+                <p class="text-slate-400 mt-0.5">"${rec.feedback}"</p>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-mono font-bold text-white">${rec.rating}★</div>
+                <div class="text-[11px] text-slate-400">${sent}</div>
+              </div>
+            </div>`;
+        })
+        .join("");
+    }
+
+    function renderExperiments() {
+      document.getElementById("json-viewer").textContent = JSON.stringify(state.experiments, null, 2);
+    }
+
+    function renderAll() {
+      renderBanner();
+      renderPersonaTab();
+      renderInterviewAndMemory();
+      renderTestingTab();
+      renderJourneyAndSynthesis();
+      renderFeedbackAndAnalytics();
+      renderExperiments();
+    }
+
+    // =========================================================================
+    // INTERACTIVE HANDLERS
+    // =========================================================================
+    function handleAskQuestion(question) {
+      const q = (question || "").trim();
+      if (!q) return;
+      const replyObj = generateAnswer(q, state.persona, state.psychology, state.memory);
+      state.memory.setMemory(q, replyObj.text);
+      state.transcript.push({ question: q, answer: replyObj.text, tone: replyObj.tone });
+      renderInterviewAndMemory();
+    }
+
+    function sleep(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    function setAgentCardState(cardId, statusText, style) {
+      const card = document.getElementById(cardId);
+      if (!card) return;
+      const badge = card.querySelector(".agent-badge");
+      badge.textContent = statusText;
+      if (style === "running") {
+        card.className = "rounded-xl border border-indigo-400 bg-indigo-500/15 px-3 py-2 flex items-center justify-between transition-all";
+        badge.className = "agent-badge text-indigo-300 font-mono animate-pulse";
+      } else if (style === "done") {
+        card.className = "rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 flex items-center justify-between transition-all";
+        badge.className = "agent-badge text-emerald-400 font-mono";
+      } else {
+        card.className = "rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 flex items-center justify-between transition-all";
+        badge.className = "agent-badge text-slate-400 font-mono";
+      }
+      if (cardId === "agent-card-synthesis") {
+        card.classList.add("sm:col-span-2");
+      }
+    }
+
+    async function runLiveAnimatedSimulation() {
+      if (state.isSimulatingLive) return;
+      state.isSimulatingLive = true;
+
+      const logEl = document.getElementById("agent-live-log");
+      const statusBadge = document.getElementById("m8-agent-status-badge");
+      statusBadge.textContent = "Running Pipeline...";
+
+      ["agent-card-persona", "agent-card-interview", "agent-card-testing", "agent-card-journey", "agent-card-synthesis"].forEach(
+        (id) => setAgentCardState(id, "QUEUED", "idle")
+      );
+
+      // Step 1: Persona Agent
+      setAgentCardState("agent-card-persona", "RUNNING", "running");
+      logEl.textContent = "[persona_agent] Sampling occupation, life tension, and weighted psychology traits...";
+      await sleep(360);
+      initializeUser(getSeedValue());
+      setAgentCardState("agent-card-persona", "DONE", "done");
+
+      // Step 2: Interview Agent
+      setAgentCardState("agent-card-interview", "RUNNING", "running");
+      logEl.textContent = `[interview_agent] Conducting 4-turn stateful interview with ${state.persona.full_name}...`;
+      for (const q of SCRIPTED_QUESTIONS) {
+        await sleep(220);
+        handleAskQuestion(q);
+      }
+      setAgentCardState("agent-card-interview", "DONE", "done");
+
+      // Step 3: Product Testing Agent
+      setAgentCardState("agent-card-testing", "RUNNING", "running");
+      logEl.textContent = `[product_testing_agent] Scoring 7 features under $${state.scenario.fee.toFixed(2)} fee & ${state.scenario.speed} speed...`;
+      await sleep(350);
+      state.featureResults = testFeatures(state.persona, state.psychology, createRng(getSeedValue()));
+      renderTestingTab();
+      setAgentCardState("agent-card-testing", "DONE", "done");
+
+      // Step 4: Journey Agent with step-by-step highlight
+      setAgentCardState("agent-card-journey", "RUNNING", "running");
+      state.journeyData = simulateJourney(state.persona, state.psychology);
+      for (let i = 0; i < state.journeyData.steps.length; i++) {
+        const s = state.journeyData.steps[i];
+        logEl.textContent = `[journey_agent] Step ${s.stepNumber}/${state.journeyData.steps.length}: ${s.label}`;
+        renderJourneyAndSynthesis(i);
+        await sleep(110);
+      }
+      renderJourneyAndSynthesis(-1);
+      setAgentCardState("agent-card-journey", "DONE", "done");
+
+      // Step 5: Synthesis Agent
+      setAgentCardState("agent-card-synthesis", "RUNNING", "running");
+      logEl.textContent = "[synthesis_agent] Aggregating cross-agent friction signals into executive verdict...";
+      await sleep(300);
+      state.synthesis = synthesisAgent(state.persona, state.psychology, state.featureResults, state.journeyData);
+      renderJourneyAndSynthesis(-1);
+      setAgentCardState("agent-card-synthesis", "DONE", "done");
+
+      logEl.textContent = `✓ Complete: ${state.persona.full_name} (${state.persona.behavior}) → ${state.synthesis.verdict} (${state.synthesis.compositeFit}% composite fit).`;
+      statusBadge.textContent = "5 Agents Complete";
+
+      logExperiment(
+        1,
+        `Live multi-agent run for ${state.persona.full_name} (${state.persona.name}, ${state.persona.occupation}). Verdict: ${state.synthesis.verdict}, Conversion: ${state.journeyData.conversionProb}%.`
+      );
+      state.isSimulatingLive = false;
+      showToast(`Live simulation complete for ${state.persona.full_name}`);
+    }
+
+    function runCohortBenchmark(count = 10) {
+      const seed = getSeedValue();
+      const rng = createRng(seed);
+      const passCounts = {};
+      FEATURES.forEach((f) => (passCounts[f] = 0));
+
+      for (let i = 0; i < count; i++) {
+        const p = generateBehaviour(generatePersona(null, { num: rng.randint(100, 999) }));
+        const psych = generatePsychology(p);
+        const res = testFeatures(p, psych, rng);
+        res.forEach((r) => {
+          if (r.outcome === "Pass") passCounts[r.feature]++;
+        });
+      }
+
+      state.cohortCount = count;
+      state.cohortRanking = Object.entries(passCounts)
+        .map(([feature, hits]) => ({
+          feature,
+          pct: Number(((hits / count) * 100).toFixed(1)),
+        }))
+        .sort((a, b) => b.pct - a.pct);
+
+      renderTestingTab();
+
+      const topTwo = state.cohortRanking.slice(0, 2).map((r) => `${r.feature} (${r.pct}%)`).join(", ");
+      logExperiment(
+        count,
+        `Cohort benchmark across ${count} synthetic users (Fee: $${state.scenario.fee.toFixed(2)}, Cashback: ${state.scenario.cashback}%, Speed: ${state.scenario.speed}). Top features: ${topTwo}.`
+      );
+      showToast(`Cohort benchmark complete for N=${count} synthetic users`);
+    }
+
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.classList.remove("bg-indigo-600", "text-white");
+          b.classList.add("bg-slate-900", "text-slate-400");
+        });
+        btn.classList.add("bg-indigo-600", "text-white");
+        btn.classList.remove("bg-slate-900", "text-slate-400");
+
+        const targetId = btn.getAttribute("data-tab");
+        document.querySelectorAll(".tab-panel").forEach((panel) => {
+          panel.classList.toggle("hidden", panel.id !== targetId);
+        });
+      });
+    });
+
+    // Global Header Buttons
+    document.getElementById("btn-new-persona").addEventListener("click", () => {
+      initializeUser(getSeedValue());
+      showToast(`Generated ${state.persona.full_name} (${state.persona.occupation})`);
+    });
+
+    document.getElementById("btn-run-full").addEventListener("click", () => {
+      document.querySelector('[data-tab="tab-journey"]').click();
+      runLiveAnimatedSimulation();
+    });
+
+    document.getElementById("btn-live-animate").addEventListener("click", () => {
+      runLiveAnimatedSimulation();
+    });
+
+    document.getElementById("btn-run-cohort").addEventListener("click", () => {
+      runCohortBenchmark(10);
+      document.querySelector('[data-tab="tab-testing"]').click();
+    });
+
+    // Live A/B Scenario Controls
+    document.getElementById("ab-fee").addEventListener("change", (e) => {
+      state.scenario.fee = Number(e.target.value);
+      recalculateScenarioImpact();
+      showToast(`Checkout convenience fee set to $${state.scenario.fee.toFixed(2)}`);
+    });
+
+    document.getElementById("ab-trial").addEventListener("change", (e) => {
+      state.scenario.trial = Number(e.target.value);
+      recalculateScenarioImpact();
+      showToast(`Free trial set to ${state.scenario.trial} days`);
+    });
+
+    document.getElementById("ab-cashback").addEventListener("change", (e) => {
+      state.scenario.cashback = Number(e.target.value);
+      recalculateScenarioImpact();
+      showToast(`Cashback rate set to ${state.scenario.cashback}%`);
+    });
+
+    document.getElementById("ab-speed").addEventListener("change", (e) => {
+      state.scenario.speed = e.target.value;
+      recalculateScenarioImpact();
+      showToast(`App load speed set to ${state.scenario.speed}`);
+    });
+
+    // Tab 1 Overrides
+    ["override-occupation", "override-budget", "override-interest"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", () => {
+        const occupation = document.getElementById("override-occupation").value;
+        const budget = document.getElementById("override-budget").value;
+        const interests = document.getElementById("override-interest").value;
+        const currentNum = Number(state.persona.name.split("_")[1]);
+        initializeUser(getSeedValue(), {
+          occupation,
+          budget,
+          interests,
+          num: currentNum,
+          fullName: state.persona.full_name,
+        });
+        showToast(`Updated profile traits for ${state.persona.full_name}`);
+      });
+    });
+
+    // Tab 2 Chat & Memory
+    document.getElementById("chat-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("chat-input");
+      handleAskQuestion(input.value);
+      input.value = "";
+    });
+
+    document.getElementById("btn-run-scripted").addEventListener("click", () => {
+      SCRIPTED_QUESTIONS.forEach((q) => handleAskQuestion(q));
+      showToast("Completed 4-turn checkout interview script");
+    });
+
+    document.getElementById("btn-clear-memory").addEventListener("click", () => {
+      state.memory.clearMemory();
+      state.transcript = [];
+      renderInterviewAndMemory();
+      showToast("UserMemory cleared");
+    });
+
+    // Tab 3 Feature Re-roll & Cohort Panel
+    document.getElementById("btn-reroll-features").addEventListener("click", () => {
+      state.featureResults = testFeatures(state.persona, state.psychology, createRng());
+      state.synthesis = synthesisAgent(state.persona, state.psychology, state.featureResults, state.journeyData);
+      renderTestingTab();
+      renderJourneyAndSynthesis();
+      showToast("Re-rolled feature adoption outcomes");
+    });
+
+    document.getElementById("btn-cohort-panel-run").addEventListener("click", () => {
+      const n = Math.max(5, Math.min(50, Number(document.getElementById("cohort-size-input").value) || 10));
+      runCohortBenchmark(n);
+    });
+
+    // Tab 5 Feedback Form & JSON Export
+    document.getElementById("feedback-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = document.getElementById("fb-user").value.trim();
+      const feature = document.getElementById("fb-feature").value;
+      const rating = Number(document.getElementById("fb-rating").value);
+      const feedback = document.getElementById("fb-text").value.trim();
+      if (!user || !feedback) return;
+
+      state.feedbackRecords.push({ user, feature, rating, feedback });
+      document.getElementById("fb-user").value = "";
+      document.getElementById("fb-text").value = "";
+      renderFeedbackAndAnalytics();
+      showToast(`Added feedback from ${user} (${rating}★)`);
+    });
+
+    document.getElementById("btn-download-json").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state.experiments, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "experiment_results.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Downloaded experiment_results.json");
+    });
+
+    // Boot Studio
+    window.addEventListener("DOMContentLoaded", () => {
+      initializeUser(42);
+      runCohortBenchmark(10);
+    });
+  </script>
+</body>
+</html>
